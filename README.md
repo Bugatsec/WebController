@@ -13,6 +13,7 @@ This fork adds:
 - Logout support
 - Webhook URL normalization (trims whitespace/quotes, handles trailing `/` or `?`, and adds `https://` if missing)
 - **Play Audio From URL**: paste a link, the phone downloads it and plays it
+- **Pick on screen**: a phone-shaped popup for the touch actions. Tap on it to fill X/Y, drag to fill a swipe (SX/SY/EX/EY), and optionally send it straight away. You can load a screenshot of your phone as the background
 - **URL Opener**: enter any link (for example YouTube) and the phone opens it in Chrome and starts playing
 - **Soundboard** (`/soundboard.html`): a grid of sounds from the `sounds/` folder. Each tile can be played on the phone or previewed in the browser
 
@@ -39,6 +40,7 @@ This fork adds:
 | `api/logout.mjs` | Clears the session cookie |
 | `api/config.mjs` | Returns the webhook URL to authenticated users |
 | `soundboard.html` | Soundboard page (protected by middleware) |
+| `JS/picker.js` | The "Pick on screen" touch popup |
 | `JS/soundboard.js` | Soundboard logic (preview in browser, play on phone) |
 | `sounds/` | The audio files, plus `sounds.json` (the list shown on the soundboard) |
 | `scripts/gen-sounds.mjs` | Rebuilds `sounds/sounds.json` from the files in `sounds/` |
@@ -84,6 +86,14 @@ These need the macro in `macro/Control_Device_Remotely_with_PlayURL.macro` (impo
 - The soundboard "Preview" button plays the sound in the browser only, nothing is sent to the phone.
 - A sound is only saved after a successful download (HTTP 200), so a failed download is never played or cached.
 - The phone downloads sounds from this site, so the site must be reachable without login for files under `/sounds/`.
+
+### Pick on screen
+
+Open it from **Pick on screen** in the X,Y or Gesture section. Set your phone's screen size once (for example 1080 × 2400, shown in your phone's display settings). It is remembered in this browser. Loading a screenshot from the phone sets the size automatically and shows the real screen behind the pad.
+
+- Tap fills X and Y, drag fills SX, SY, EX and EY.
+- "Send instantly" sends the action as soon as you let go. Turn it off to only fill the values and press Test yourself.
+- The macro's 2-second limit applies, so taps less than 2 seconds apart can be ignored.
 
 ### Renaming the URL Opener
 

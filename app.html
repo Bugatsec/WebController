@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Macrodroid Integration</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
   <script src="JS/jquery-3.6.3.js"></script>
 </head>
 <body>
@@ -21,6 +21,7 @@
     <input type="text" id="X"><br>
     <label>Y Location: </label>
     <input type="text" id="Y"><br>
+    <button class="button" onclick="openPicker()">&#128241; Pick on screen</button>
     <button class="button" onclick="senddata('?X='+val('X')+'&Y='+val('Y'))">Test</button>
   </section>
   <section id="text">
@@ -42,6 +43,7 @@
     <input type="text" id="EX"><br>
     <label>EY: </label>
     <input type="text" id="EY"><br>
+    <button class="button" onclick="openPicker()">&#128241; Pick on screen</button>
     <button class="button" onclick="senddata('?SX='+val('SX')+'&SY='+val('SY')+'&EX='+val('EX')+'&EY='+val('EY'))">Test</button>
   </section>
   </div>
@@ -183,4 +185,5 @@
   <iframe src="" width="0" height="0" style="display:none"></iframe>
 </body>
 <script src="JS/main.js?v=4"></script>
+<script src="JS/picker.js?v=1"></script>
 </html>
