@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soundboard - Macrodroid Automation</title>
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <div class="topbar topbar-wide">
+    <a class="navlink" href="app.html">&larr; Controller</a>
+    <button id="logout" class="button">Logout</button>
+  </div>
+  <h1 class="centerheading">Soundboard</h1>
+
+  <div class="sb-controls">
+    <input type="text" id="search" placeholder="Search sounds..." autocomplete="off">
+    <button id="stopPhone" class="button">&#9632; Stop on phone</button>
+  </div>
+  <p class="sb-help">
+    <b>&#9654; Phone</b> plays the sound on your phone (downloaded once, then reused).
+    <b>&#127911; Preview</b> plays it here, on this device only.
+  </p>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <div id="grid" class="sb-grid"></div>
+  <p id="empty" class="sb-empty" hidden>No sounds found.</p>
+
+  <script src="JS/soundboard.js?v=1"></script>
+</body>
+</html>

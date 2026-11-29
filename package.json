@@ -1,5 +1,8 @@
 {
   "name": "webcontroller",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "sounds": "node scripts/gen-sounds.mjs"
+  }
 }

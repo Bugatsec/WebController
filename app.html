@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Macrodroid Integration</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script src="JS/jquery-3.6.3.js"></script>
 </head>
 <body>
-  <div class="topbar"><button id="logout" class="button">Logout</button></div>
+  <div class="topbar"><a class="navlink" href="soundboard.html">&#128266; Soundboard</a><button id="logout" class="button">Logout</button></div>
   <h1 class="centerheading">Macrodroid Automation</h1>
   <div class="box">
     <span class="title">Touch Actions Via </span><br>
@@ -72,6 +72,15 @@
     <label>Input : </label>
     <input type="text" id="speak"><br>
     <button class="button" onclick="senddata('?speak='+val('speak')+'&Tempvar=speak')">Test</button>
+  </div>
+  <div class="box">
+    <span class="title">Play Audio From URL</span><br>
+    <label>Audio URL : </label>
+    <input type="text" id="audiourl" placeholder="https://.../sound.mp4"><br>
+    <button class="button" onclick="playurl()">Play</button>
+    <button class="button" style="margin: 5px;display: inline;" onclick="senddata('?Tempvar=stopaudio')">Stop Audio</button><br>
+    <a class="navlink" href="soundboard.html" style="margin-top:8px">&#128266; Open Soundboard</a>
+    <div id="audiostatus" class="status"></div>
   </div>
   <div class="box">
     <span class="title">Floating Text</span><br>
@@ -166,5 +175,5 @@
   </center>
   <iframe src="" width="0" height="0" style="display:none"></iframe>
 </body>
-<script src="JS/main.js?v=2"></script>
+<script src="JS/main.js?v=3"></script>
 </html>

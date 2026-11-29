@@ -12,6 +12,8 @@ This fork adds:
 - The controller page is protected by Vercel Routing Middleware
 - Logout support
 - Webhook URL normalization (trims whitespace/quotes, handles trailing `/` or `?`, and adds `https://` if missing)
+- **Play Audio From URL**: paste a link, the phone downloads it and plays it
+- **Soundboard** (`/soundboard.html`): a grid of sounds from the `sounds/` folder. Each tile can be played on the phone or previewed in the browser
 
 ## Features
 
@@ -35,6 +37,11 @@ This fork adds:
 | `api/login.mjs` | Validates credentials and sets the session cookie |
 | `api/logout.mjs` | Clears the session cookie |
 | `api/config.mjs` | Returns the webhook URL to authenticated users |
+| `soundboard.html` | Soundboard page (protected by middleware) |
+| `JS/soundboard.js` | Soundboard logic (preview in browser, play on phone) |
+| `sounds/` | The audio files, plus `sounds.json` (the list shown on the soundboard) |
+| `scripts/gen-sounds.mjs` | Rebuilds `sounds/sounds.json` from the files in `sounds/` |
+| `macro/` | The MacroDroid macro with the audio commands included |
 | `lib/auth.mjs` | HMAC token creation/verification and cookie helpers |
 | `vercel.json` | Configures the Routing Middleware entrypoint |
 | `package.json` | Enables ES modules (`"type": "module"`) |
@@ -61,6 +68,28 @@ https://trigger.macrodroid.com/<device-id>/<macro-name>
 5. Install the required MacroDroid macro: ["Control Device Remotely (From Website) 15+ Features"](https://macrodroidlink.com/macrostore?id=12667).
 
 > Environment variable changes only take effect after a new deployment.
+
+## Audio and Soundboard
+
+These need the macro in `macro/Control_Device_Remotely_with_PlayURL.macro` (import it in MacroDroid and delete any older copy first). Grant MacroDroid **All Files Access** when asked.
+
+| Command | Sent as | What the phone does |
+| --- | --- | --- |
+| Play Audio From URL | `Tempvar=playurl&audiourl=<url>` | Downloads the link and plays it (file is replaced each time) |
+| Soundboard "Phone" button | `Tempvar=playsound&audiourl=<url>&audioname=<file>` | Checks `Download/WebControllerSounds`. If the file is there it plays it, otherwise it downloads it first, then plays it |
+| Stop | `Tempvar=stopaudio` | Stops the audio |
+
+- The soundboard "Preview" button plays the sound in the browser only, nothing is sent to the phone.
+- A sound is only saved after a successful download (HTTP 200), so a failed download is never played or cached.
+- The phone downloads sounds from this site, so the site must be reachable without login for files under `/sounds/`.
+
+### Adding a sound
+
+1. Put the audio file in `sounds/`.
+2. Run `npm run sounds` (adds it to `sounds/sounds.json`). Edit the `name` there if you want a nicer label.
+3. Commit and push, Vercel redeploys.
+
+To re-download a sound on the phone (for example after replacing the file), delete it from `Download/WebControllerSounds` or use a new filename.
 
 ## Security notes
 

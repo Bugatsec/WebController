@@ -11,6 +11,25 @@ function senddata(data){
 	$("iframe").attr("src",webhookUrl+data);
 }
 
+function audioStatus(text,bad){
+	$("#audiostatus").text(text).toggleClass("bad",!!bad);
+}
+
+// Sends a link to the phone: it downloads the file and plays it
+function playurl(){
+	var u=$.trim(val("audiourl"));
+	if(!/^https?:\/\/\S+$/i.test(u)){
+		audioStatus("Enter a full link starting with http:// or https://",true);
+		return;
+	}
+	if(!webhookUrl){
+		audioStatus("Not connected yet, try again in a moment",true);
+		return;
+	}
+	senddata("?Tempvar=playurl&audiourl="+encodeURIComponent(u));
+	audioStatus("Sent to phone \u2713");
+}
+
 $(document).ready(function(){
 	$(".title").append("<br>");
 	$("button").before("<br>");
@@ -27,6 +46,10 @@ $(document).ready(function(){
 		webhookUrl = response.webhookUrl;
 	}).fail(function(){
 		window.location.replace("/");
+	});
+
+	$("#audiourl").on("keydown",function(e){
+		if(e.key==="Enter"){ playurl(); }
 	});
 
 	$("#logout").click(function(){
