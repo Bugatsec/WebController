@@ -13,6 +13,7 @@ This fork adds:
 - Logout support
 - Webhook URL normalization (trims whitespace/quotes, handles trailing `/` or `?`, and adds `https://` if missing)
 - **Play Audio From URL**: paste a link, the phone downloads it and plays it
+- **URL Opener**: enter any link (for example YouTube) and the phone opens it in Chrome and starts playing
 - **Soundboard** (`/soundboard.html`): a grid of sounds from the `sounds/` folder. Each tile can be played on the phone or previewed in the browser
 
 ## Features
@@ -78,10 +79,15 @@ These need the macro in `macro/Control_Device_Remotely_with_PlayURL.macro` (impo
 | Play Audio From URL | `Tempvar=playurl&audiourl=<url>` | Downloads the link and plays it (file is replaced each time) |
 | Soundboard "Phone" button | `Tempvar=playsound&audiourl=<url>&audioname=<file>` | Checks `Download/WebControllerSounds`. If the file is there it plays it, otherwise it downloads it first, then plays it |
 | Stop | `Tempvar=stopaudio` | Stops the audio |
+| URL Opener | `Tempvar=openurl&linkurl=<url>` | Opens the link in Chrome, waits 6 seconds, then presses media Play |
 
 - The soundboard "Preview" button plays the sound in the browser only, nothing is sent to the phone.
 - A sound is only saved after a successful download (HTTP 200), so a failed download is never played or cached.
 - The phone downloads sounds from this site, so the site must be reachable without login for files under `/sounds/`.
+
+### Renaming the URL Opener
+
+The box title is the `URL Opener` text in `app.html` (the `openerTitle` element). Change it to anything you like.
 
 ### Adding a sound
 
