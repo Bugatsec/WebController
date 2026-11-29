@@ -1,16 +1,42 @@
-var link = "";
+var webhookUrl = "";
+
 function val(id){
 	return $("#"+id).val();
 }
+
 function senddata(data){
-	$("iframe").attr("src",$("#webhookurl").val()+data);
+	if(!webhookUrl){
+		return;
+	}
+	$("iframe").attr("src",webhookUrl+data);
 }
+
 $(document).ready(function(){
 	$(".title").append("<br>");
 	$("button").before("<br>");
 	$(".xy").trigger("click");
 	$("#simple").trigger("click");
 	$("iframe").hide();
+
+	$.ajax({
+		url: "/api/config",
+		method: "GET",
+		cache: false,
+		dataType: "json"
+	}).done(function(response){
+		webhookUrl = response.webhookUrl;
+	}).fail(function(){
+		window.location.replace("/");
+	});
+
+	$("#logout").click(function(){
+		$.ajax({
+			url: "/api/logout",
+			method: "POST"
+		}).always(function(){
+			window.location.replace("/");
+		});
+	});
 })
 $(".xy").click(function(){
 	$("section").hide();
@@ -43,14 +69,4 @@ $("#advanced").click(function(){
 $("#simple").click(function(){
 	$("#simplevar").show();
 	$("#advancedvar").hide();
-})
-$("#websaver").click(function(){
-	if($("#webhookurl").val()){
-		link = $("#webhookurl").val();
-		$(".modalDialog").hide(150);
-	}else{
-		$("#warning").css("color","white");
-		$("#warning").css("text-shadow","0px 2px 4px red");
-		$("#warning").text("Please Enter Webhook URL Before Proceeding...");
-	}
 })
