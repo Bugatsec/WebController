@@ -37,23 +37,32 @@
     return n;
   }
 
-  function build() {
-    overlay = el('div', 'picker-overlay');
-    overlay.hidden = true;
-    var box = el('div', 'picker-box');
+  function injectStyles() {
+    if (document.getElementById('wcp-css')) { return; }
+    var st = document.createElement('style');
+    st.id = 'wcp-css';
+    st.textContent = 'body.wcp-open{overflow:hidden}\n.wcp-layer{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;background:rgba(0,0,0,.78);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:10px;box-sizing:border-box}\n.wcp-layer.wcp-off{display:none}\n.wcp-box{background:#353526;border:1px solid #fff;border-radius:10px;padding:10px;margin:auto;text-align:center;max-width:100%;box-sizing:border-box;font-family:inherit}\n.wcp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}\n.wcp-title{color:#fff;font-weight:bold;font-size:20px}\n.wcp-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-bottom:8px}\n.wcp-lbl,.wcp-check{color:#fff;font-weight:bold;font-size:14px}\n.wcp-num{width:68px;padding:3px;border-radius:3px;border:1px solid transparent;font-size:14px}\n.wcp-btn,.wcp-close{cursor:pointer;border-radius:3px;background:#ff0055;border:1px solid #fff;color:#fff;font-size:15px;font-weight:bold;padding:3px 9px}\n.wcp-close{background:#fff;color:#000}\n.wcp-readout{color:#b8ffcf;font-weight:bold;min-height:20px;margin-bottom:8px;font-size:14px}\n.wcp-pad{position:relative;margin:0 auto;background:#11111a center/100% 100% no-repeat;border:3px solid #fff;border-radius:18px;box-shadow:0 0 14px #00f6fa;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;overflow:hidden}\n.wcp-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}';
+    document.head.appendChild(st);
+  }
 
-    var head = el('div', 'picker-head');
-    head.appendChild(el('span', 'picker-title', 'Pick on screen'));
-    var close = el('button', 'picker-close', '\u2715 Close');
+  function build() {
+    injectStyles();
+    overlay = el('div', 'wcp-layer');
+    overlay.classList.add('wcp-off');
+    var box = el('div', 'wcp-box');
+
+    var head = el('div', 'wcp-head');
+    head.appendChild(el('span', 'wcp-title', 'Pick on screen'));
+    var close = el('button', 'wcp-close', '\u2715 Close');
     close.type = 'button';
     close.addEventListener('click', closePicker);
     head.appendChild(close);
 
-    var tools = el('div', 'picker-tools');
-    var sizeLabel = el('span', 'picker-lbl', 'Phone screen (px):');
-    wIn = el('input', 'picker-num'); wIn.type = 'number'; wIn.min = 100; wIn.inputMode = 'numeric';
-    hIn = el('input', 'picker-num'); hIn.type = 'number'; hIn.min = 100; hIn.inputMode = 'numeric';
-    var times = el('span', 'picker-lbl', '\u00D7');
+    var tools = el('div', 'wcp-tools');
+    var sizeLabel = el('span', 'wcp-lbl', 'Phone screen (px):');
+    wIn = el('input', 'wcp-num'); wIn.type = 'number'; wIn.min = 100; wIn.inputMode = 'numeric';
+    hIn = el('input', 'wcp-num'); hIn.type = 'number'; hIn.min = 100; hIn.inputMode = 'numeric';
+    var times = el('span', 'wcp-lbl', '\u00D7');
     wIn.value = st.w; hIn.value = st.h;
     [wIn, hIn].forEach(function (i) {
       i.addEventListener('change', function () {
@@ -64,26 +73,26 @@
     });
     tools.appendChild(sizeLabel); tools.appendChild(wIn); tools.appendChild(times); tools.appendChild(hIn);
 
-    var tools2 = el('div', 'picker-tools');
-    var shotBtn = el('button', 'picker-btn', '\uD83D\uDDBC Load screenshot');
+    var tools2 = el('div', 'wcp-tools');
+    var shotBtn = el('button', 'wcp-btn', '\uD83D\uDDBC Load screenshot');
     shotBtn.type = 'button';
     fileIn = el('input'); fileIn.type = 'file'; fileIn.accept = 'image/*'; fileIn.hidden = true;
     shotBtn.addEventListener('click', function () { fileIn.click(); });
     fileIn.addEventListener('change', onShot);
-    var clearBtn = el('button', 'picker-btn', 'Clear');
+    var clearBtn = el('button', 'wcp-btn', 'Clear');
     clearBtn.type = 'button';
     clearBtn.addEventListener('click', function () { st.shot = null; save(); applyShot(); });
-    var lab = el('label', 'picker-check');
+    var lab = el('label', 'wcp-check');
     instantIn = el('input'); instantIn.type = 'checkbox'; instantIn.checked = st.instant;
     instantIn.addEventListener('change', function () { st.instant = instantIn.checked; save(); });
     lab.appendChild(instantIn); lab.appendChild(document.createTextNode(' Send instantly'));
     tools2.appendChild(shotBtn); tools2.appendChild(clearBtn); tools2.appendChild(fileIn); tools2.appendChild(lab);
 
-    readout = el('div', 'picker-readout', 'Tap = click, drag = swipe');
+    readout = el('div', 'wcp-readout', 'Tap = click, drag = swipe');
 
-    pad = el('div', 'picker-pad');
+    pad = el('div', 'wcp-pad');
     svg = svgEl('svg', { preserveAspectRatio: 'none' });
-    svg.setAttribute('class', 'picker-svg');
+    svg.setAttribute('class', 'wcp-svg');
     pad.appendChild(svg);
 
     pad.addEventListener('pointerdown', onDown);
@@ -98,9 +107,9 @@
     document.body.appendChild(overlay);
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !overlay.hidden) { closePicker(); }
+      if (e.key === 'Escape' && !isOff()) { closePicker(); }
     });
-    window.addEventListener('resize', function () { if (!overlay.hidden) { fit(); } });
+    window.addEventListener('resize', function () { if (!isOff()) { fit(); } });
     applyShot();
   }
 
@@ -228,18 +237,26 @@
       .catch(function () { readout.textContent = text + ' \u2014 could not reach the webhook'; });
   }
 
+  function isOff() { return overlay.classList.contains('wcp-off'); }
+
   function closePicker() {
-    overlay.hidden = true;
-    document.body.classList.remove('picker-open');
+    overlay.classList.add('wcp-off');
+    document.body.classList.remove('wcp-open');
     start = null;
   }
 
-  window.openPicker = function () {
+  window.__openPicker = function () {
     if (!overlay) { build(); }
     wIn.value = st.w; hIn.value = st.h; instantIn.checked = st.instant;
-    overlay.hidden = false;
-    document.body.classList.add('picker-open');
+    overlay.classList.remove('wcp-off');
+    document.body.classList.add('wcp-open');
     fit();
     draw();
+    // self-check: if the popup is not really showing, say so instead of failing silently
+    var cs = window.getComputedStyle(overlay);
+    if (cs.position !== 'fixed' || overlay.offsetHeight < 50) {
+      closePicker();
+      throw new Error('the popup could not be displayed (styles blocked?)');
+    }
   };
 })();

@@ -4,186 +4,220 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Macrodroid Integration</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script src="JS/jquery-3.6.3.js"></script>
 </head>
 <body>
-  <div class="topbar"><a class="navlink" href="soundboard.html">&#128266; Soundboard</a><button id="logout" class="button">Logout</button></div>
+  <div class="topbar topbar-dash"><a class="navlink" href="soundboard.html">&#128266; Soundboard</a><button id="logout" class="button">Logout</button></div>
   <h1 class="centerheading">Macrodroid Automation</h1>
-  <div class="box">
-    <span class="title">Touch Actions Via </span><br>
-    <span style="color:white;font-weight: bold;">Select Method: </span><input type="button" value="X,Y" class="xy selected">
-    <input type="button" value="Text" class="text">
-    <input type="button" value="View Id" class="id">
-    <input type="button" value="Gesture" class="gesture"><br><br>
-  <section id="xy">
-    <label>X Location: </label>
-    <input type="text" id="X"><br>
-    <label>Y Location: </label>
-    <input type="text" id="Y"><br>
-    <button class="button" onclick="openPicker()">&#128241; Pick on screen</button>
-    <button class="button" onclick="senddata('?X='+val('X')+'&Y='+val('Y'))">Test</button>
-  </section>
-  <section id="text">
-    <label>Text: </label>
-    <input type="text" id="txt"><br>
-    <button class="button" onclick="senddata('?text='+val('txt'))">Test</button>
-  </section>
-  <section id="id">
-    <label>View Id: </label>
-    <input type="text" id="idval"><br>
-    <button class="button" onclick="senddata('?id='+val('idval')+'&subject='+val('subject'))">Test</button>
-  </section>
-  <section id="gesture">
-    <label>SX: </label>
-    <input type="text" id="SX"><br>
-    <label>SY: </label>
-    <input type="text" id="SY"><br>
-    <label>EX: </label>
-    <input type="text" id="EX"><br>
-    <label>EY: </label>
-    <input type="text" id="EY"><br>
-    <button class="button" onclick="openPicker()">&#128241; Pick on screen</button>
-    <button class="button" onclick="senddata('?SX='+val('SX')+'&SY='+val('SY')+'&EX='+val('EX')+'&EY='+val('EY'))">Test</button>
-  </section>
-  </div>
-  <div class="box">
-    <span class="title">Display Dialog</span><br>
-    <label>Title : </label>
-    <input type="text" id="ttl"><br>
-    <label>Description : </label>
-    <input type="text" id="desc"><br>
-    <button class="button" onclick="senddata('?ttl='+val('ttl')+'&msg='+val('desc')+'&Tempvar=message')">Test</button>
-  </div>
-  <div class="box">
-    <span class="title">Popup (Toast)</span><br>
-    <label>Input : </label>
-    <input type="text" id="popup"><br>
-    <button class="button" onclick="senddata('?popup='+val('popup'))">Test</button>
-  </div>
-  <div class="box">
-    <span class="title">Show Notification</span><br>
-    <label>Title : </label>
-    <input type="text" id="ttln"><br>
-    <label>Description : </label>
-    <input type="text" id="descn"><br>
-    <button class="button" onclick="senddata('?ttl='+val('ttln')+'&msg='+val('descn')+'&Tempvar=notimessage')">Test</button>
-  </div>
-  <div class="box">
-    <span class="title">Speak Something</span><br>
-    <label>Input : </label>
-    <input type="text" id="speak"><br>
-    <button class="button" onclick="senddata('?speak='+val('speak')+'&Tempvar=speak')">Test</button>
-  </div>
-  <div class="box">
-    <span class="title">Play Audio From URL</span><br>
-    <label>Audio URL : </label>
-    <input type="text" id="audiourl" placeholder="https://.../sound.mp4"><br>
-    <button class="button" onclick="playurl()">Play</button>
-    <button class="button" style="margin: 5px;display: inline;" onclick="senddata('?Tempvar=stopaudio')">Stop Audio</button><br>
-    <a class="navlink" href="soundboard.html" style="margin-top:8px">&#128266; Open Soundboard</a>
-    <div id="audiostatus" class="status"></div>
-  </div>
-  <div class="box">
-    <span class="title" id="openerTitle">URL Opener</span><br>
-    <label>Link : </label>
-    <input type="text" id="linkurl" placeholder="https://youtube.com/watch?v=..."><br>
-    <button class="button" onclick="openlink()">Open</button>
-    <div id="linkstatus" class="status"></div>
-  </div>
-  <div class="box">
-    <span class="title">Floating Text</span><br>
-    <label>Text : </label>
-    <input type="text" id="ftxt"><br>
-    <button class="button" onclick="senddata('?ftext='+val('ftxt')+'&Tempvar=floaton')">Test</button>
-    <button class="button" style="margin: 5px;display: inline;" onclick="senddata('?Tempvar=floatoff')">Disable Floating Text</button>  
-  </div>
-  <div class="box">
-    <span class="title">Paste Text</span><br>
-    <label>Text: </label>
-    <input type="text" id="paste"><br>
-    <button class="button" onclick="senddata('?paste='+val('paste'))">Test</button>
-    <button class="button" style="margin: 5px;display: inline;" onclick="senddata('?paste=clrscr')">Clear Input Field</button>
-  </div>
-  <div class="box">
-    <span class="title">DIM Screen</span><br>
-    <label>Input (0-100) : </label>
-    <input type="text" id="dim"><br>
-    <button class="button" onclick="senddata('?DIM='+val('dim'))">Test</button>
-    <button class="button" style="margin: 5px;display: inline;" onclick="senddata('?Tempvar=dimoff')">Dim Screen Off</button>
-  </div>
-  <div class="box">
-    <span class="title">Control Brightness</span><br>
-    <label>Input (0-100) : </label>
-    <input type="text" id="brts"><br>
-    <button class="button" onclick="senddata('?brightness='+val('brts')+'&Tempvar=bright')">Test</button>
-  </div>
-  <div class="box">
-    <div id="simplevar">
-      <span class="title">Variable Control</span>
-      <br>
-      <label>Var Name : </label>
-      <input type="text" id="varname"><br>
-      <label>Var Value : </label>
-      <input type="text" id="varvalue"><br>
-      <button class="button" onclick="senddata('?'+val('varname')+'='+val('varvalue'))">Test</button>
-      <button class="button" style="margin: 5px;display: inline;" id="advanced">Advanced Mode (Multi Var)</button>
+
+  <div class="dash">
+
+    <div class="card card-wide">
+      <h2 class="ctitle">Quick Actions</h2>
+      <div class="qgrid">
+      <button class="button" onclick="senddata('?text=RECENT')">Recent</button>
+      <button class="button" onclick="senddata('?text=HOME')">Home</button>
+      <button class="button" onclick="senddata('?text=BACK')">Back</button>
+      <button class="button" onclick="senddata('?Tempvar=lock')">Lock Screen</button>
+      <button class="button" onclick="senddata('?Tempvar=torch')">Torch</button>
+      <button class="button" onclick="senddata('?Tempvar=takephoto')">Take Selfie</button>
+      <button class="button" onclick="senddata('?Tempvar=dndon')">DND On</button>
+      <button class="button" onclick="senddata('?Tempvar=dndoff')">DND Off</button>
+      <button class="button" onclick="senddata('?Tempvar=fullvolume')">Full Volume</button>
+      <button class="button" onclick="senddata('?Tempvar=wifion')">Wifi On</button>
+      <button class="button" onclick="senddata('?Tempvar=wifioff')">Wifi Off</button>
+      <button class="button" onclick="senddata('?Tempvar=bton')">Bluetooth On</button>
+      <button class="button" onclick="senddata('?Tempvar=btoff')">Bluetooth Off</button>
+      <button class="button" onclick="senddata('?Tempvar=htspton')">Hotspot On</button>
+      <button class="button" onclick="senddata('?Tempvar=htsptoff')">Hotspot Off</button>
+      <button class="button" onclick="senddata('?text=ENOTIBAR')">Open Notification Bar</button>
+      <button class="button" onclick="senddata('?text=CNOTIBAR')">Close Notification Bar</button>
+      <button class="button" onclick="senddata('?Tempvar=alarm')">Ring Alarm (Full Vol)</button>
+      <button class="button danger" onclick="senddata('?Tempvar=cancel')">Stop Alarm</button>
+      <button class="button danger" onclick="senddata('?Tempvar=DISABLEMACRODROID')">Disable MD</button>
+      </div>
     </div>
-    <div id="advancedvar">
-      <span class="title">Advanced Variable Control</span>
-      <br>
-      <label>Input : </label>
-      <input type="text" id="parameters"><br><br>
-      <span style="color:white;">Example: intparam=13&strparam&boolparam=false</span><br>
-      <button class="button" onclick="senddata('?'+val('parameters'))">Test</button>
-      <button class="button" style="margin: 5px;display: inline;" id="simple">Go To Normal Mode</button>
+
+    <div class="card card-touch">
+      <h2 class="ctitle">Touch Actions</h2>
+      <div class="methods">
+        <span style="color:white;font-weight:bold;">Method:</span>
+        <input type="button" value="X,Y" class="xy selected">
+        <input type="button" value="Text" class="text">
+        <input type="button" value="View Id" class="id">
+        <input type="button" value="Gesture" class="gesture">
+      </div>
+      <section id="xy">
+        <div class="pair">
+          <div><label for="X">X</label><input type="text" id="X"></div>
+          <div><label for="Y">Y</label><input type="text" id="Y"></div>
+        </div>
+        <div class="cbtns">
+          <button class="button" onclick="openPicker()">&#128241; Pick on screen</button>
+          <button class="button" onclick="senddata('?X='+val('X')+'&Y='+val('Y'))">Test</button>
+        </div>
+      </section>
+      <section id="text">
+        <label for="txt">Text</label>
+        <input type="text" id="txt">
+        <div class="cbtns"><button class="button" onclick="senddata('?text='+val('txt'))">Test</button></div>
+      </section>
+      <section id="id">
+        <label for="idval">View Id</label>
+        <input type="text" id="idval">
+        <div class="cbtns"><button class="button" onclick="senddata('?id='+val('idval')+'&subject='+val('subject'))">Test</button></div>
+      </section>
+      <section id="gesture">
+        <div class="pair">
+          <div><label for="SX">SX</label><input type="text" id="SX"></div>
+          <div><label for="SY">SY</label><input type="text" id="SY"></div>
+          <div><label for="EX">EX</label><input type="text" id="EX"></div>
+          <div><label for="EY">EY</label><input type="text" id="EY"></div>
+        </div>
+        <div class="cbtns">
+          <button class="button" onclick="openPicker()">&#128241; Pick on screen</button>
+          <button class="button" onclick="senddata('?SX='+val('SX')+'&SY='+val('SY')+'&EX='+val('EX')+'&EY='+val('EY'))">Test</button>
+        </div>
+      </section>
+      <div id="pickerstatus" class="status bad"></div>
     </div>
+
+    <div class="card">
+      <h2 class="ctitle">Display Dialog</h2>
+      <label for="ttl">Title</label><input type="text" id="ttl">
+      <label for="desc">Description</label><input type="text" id="desc">
+      <div class="cbtns"><button class="button" onclick="senddata('?ttl='+val('ttl')+'&msg='+val('desc')+'&Tempvar=message')">Test</button></div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Popup (Toast)</h2>
+      <label for="popup">Text</label><input type="text" id="popup">
+      <div class="cbtns"><button class="button" onclick="senddata('?popup='+val('popup'))">Test</button></div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Show Notification</h2>
+      <label for="ttln">Title</label><input type="text" id="ttln">
+      <label for="descn">Description</label><input type="text" id="descn">
+      <div class="cbtns"><button class="button" onclick="senddata('?ttl='+val('ttln')+'&msg='+val('descn')+'&Tempvar=notimessage')">Test</button></div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Speak Something</h2>
+      <label for="speak">Text</label><input type="text" id="speak">
+      <div class="cbtns"><button class="button" onclick="senddata('?speak='+val('speak')+'&Tempvar=speak')">Test</button></div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Authenticate User</h2>
+      <label for="authtitle">Title</label><input type="text" id="authtitle" placeholder="Who is this?">
+      <label for="authdesc">Description</label><input type="text" id="authdesc" placeholder="Verify to use this phone">
+      <div class="cbtns">
+        <button class="button" onclick="authuser()">Send</button>
+        <button class="button" onclick="authcancel()">Unblock Touches</button>
+      </div>
+      <div id="authstatus" class="status"></div>
+      <div class="hint">Blocks all touches on the phone until the person authenticates (fingerprint or PIN). Unblock Touches is the emergency exit.</div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Play Audio From URL</h2>
+      <label for="audiourl">Audio URL</label>
+      <input type="text" id="audiourl" placeholder="https://.../sound.mp4">
+      <div class="cbtns">
+        <button class="button" onclick="playurl()">Play</button>
+        <button class="button" onclick="senddata('?Tempvar=stopaudio')">Stop Audio</button>
+      </div>
+      <div id="audiostatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle" id="openerTitle">URL Opener</h2>
+      <label for="linkurl">Link</label>
+      <input type="text" id="linkurl" placeholder="https://youtube.com/watch?v=...">
+      <div class="cbtns"><button class="button" onclick="openlink()">Open</button></div>
+      <div id="linkstatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Floating Text</h2>
+      <label for="ftxt">Text</label><input type="text" id="ftxt">
+      <div class="cbtns">
+        <button class="button" onclick="senddata('?ftext='+val('ftxt')+'&Tempvar=floaton')">Test</button>
+        <button class="button" onclick="senddata('?Tempvar=floatoff')">Disable</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Paste Text</h2>
+      <label for="paste">Text</label><input type="text" id="paste">
+      <div class="cbtns">
+        <button class="button" onclick="senddata('?paste='+val('paste'))">Test</button>
+        <button class="button" onclick="senddata('?paste=clrscr')">Clear Field</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">DIM Screen</h2>
+      <label for="dim">Level (0-100)</label><input type="text" id="dim">
+      <div class="cbtns">
+        <button class="button" onclick="senddata('?DIM='+val('dim'))">Test</button>
+        <button class="button" onclick="senddata('?Tempvar=dimoff')">Dim Off</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctitle">Brightness</h2>
+      <label for="brts">Level (0-100)</label><input type="text" id="brts">
+      <div class="cbtns"><button class="button" onclick="senddata('?brightness='+val('brts')+'&Tempvar=bright')">Test</button></div>
+    </div>
+
+    <div class="card">
+      <div id="simplevar">
+        <h2 class="ctitle">Variable Control</h2>
+        <label for="varname">Var Name</label><input type="text" id="varname">
+        <label for="varvalue">Var Value</label><input type="text" id="varvalue">
+        <div class="cbtns">
+          <button class="button" onclick="senddata('?'+val('varname')+'='+val('varvalue'))">Test</button>
+          <button class="button" id="advanced">Multi Var</button>
+        </div>
+      </div>
+      <div id="advancedvar">
+        <h2 class="ctitle">Advanced Variables</h2>
+        <label for="parameters">Input</label><input type="text" id="parameters">
+        <div style="color:white;font-size:12px;margin-top:4px;">Example: intparam=13&amp;strparam&amp;boolparam=false</div>
+        <div class="cbtns">
+          <button class="button" onclick="senddata('?'+val('parameters'))">Test</button>
+          <button class="button" id="simple">Normal Mode</button>
+        </div>
+      </div>
+    </div>
+
   </div>
-  <div>
-    <table>
-      <tr>
-        <td><span class="button" onclick="senddata('?text=RECENT')">Recent</span></td>
-        <td><span class="button" onclick="senddata('?text=HOME')">Home</span></td>
-        <td><span class="button" onclick="senddata('?text=BACK')">Back</span></td>
-      </tr>
-      <tr>
-        <td><span class="button" onclick="senddata('?Tempvar=dndon')">DND ON</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=dndoff')">DND OFF</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=lock')">Lock Screen</span></td>
-      </tr>
-      <tr>
-        <td><span class="button" onclick="senddata('?Tempvar=wifion')">Wifi On</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=wifioff')">Wifi Off</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=torch')">Torch Toggle</span></td>
-      </tr>
-      <tr>
-        <td><span class="button" onclick="senddata('?Tempvar=bton')">Bluetooth On</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=btoff')">Bluetooth Off</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=takephoto')">Take Selfie</span></td>
-      </tr>
-      <tr>
-        <td><span class="button" onclick="senddata('?Tempvar=htspton')">Hotspot On</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=htsptoff')">Hotspot Off</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=fullvolume')">Full Volume</span></td>
-      </tr>
-      <tr>
-        <td><span class="button" onclick="senddata('?text=ENOTIBAR')">Expand Notification Bar</span></td>
-        <td><span class="button" onclick="senddata('?text=CNOTIBAR')">Collapse Notification Bar</span></td>
-        <td><span class="button" onclick="senddata('?Tempvar=alarm')">Ring Alarm At Full Volume</span></td>
-      </tr>
-      <tr style="text-align: center;">
-      <td colspan="3"><span class="button" style="width: 90%;" onclick="senddata('?Tempvar=cancel')">Stop Alarm</span></td>
-      </tr>
-      <tr style="text-align: center;">
-      <td colspan="3"><span class="button" style="width: 90%;" onclick="senddata('?Tempvar=DISABLEMACRODROID')">Disable MD</span></td>
-      </tr>
-    </table>
+
+  <div class="note">
+    Note: you must install the macro from this project on your device to use this web controller: <a href="macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro" download style="color: rgb(0, 221, 255);text-decoration: none;">Download the macro</a> (<a href="https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro" style="color: rgb(0, 221, 255);text-decoration: none;">also on GitHub</a>). It replaces the older store version.<br><br>
+    Developed By: <span class="heart">&#10084;</span> From Dhruv Chauhan
   </div>
-  <center>
-    <div class="spcl" style="color: white;text-align:center;font-weight: bold;">Note: You must have to install macro named <a href="https://macrodroidlink.com/macrostore?id=12667" style="color: rgb(0, 221, 255);text-decoration: none;font-weight: bold;display: inline;">"Control Device Remotely (From Website) 15+ Features"</a> in your device to use this Web controller.<br><br>Developed By: <span class="heart">&#10084;</span> From Dhruv Chauhan</div>
-  </center>
   <iframe src="" width="0" height="0" style="display:none"></iframe>
+<script>
+// Opens the "Pick on screen" popup. If anything goes wrong it says so here instead of failing silently.
+function openPicker(){
+  var msgs=document.querySelectorAll('#pickerstatus');
+  function say(t){ for(var i=0;i<msgs.length;i++){ msgs[i].textContent=t; } }
+  try{
+    if(typeof window.__openPicker!=='function'){
+      throw new Error('JS/picker.js did not load. Reload the page (Ctrl+Shift+R) or check the deployment.');
+    }
+    window.__openPicker();
+    say('');
+  }catch(e){
+    say('Pick on screen could not open: '+e.message);
+  }
+}
+</script>
+<script src="JS/main.js?v=6"></script>
+<script src="JS/picker.js?v=2"></script>
 </body>
-<script src="JS/main.js?v=4"></script>
-<script src="JS/picker.js?v=1"></script>
 </html>

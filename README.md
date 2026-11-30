@@ -14,6 +14,7 @@ This fork adds:
 - Webhook URL normalization (trims whitespace/quotes, handles trailing `/` or `?`, and adds `https://` if missing)
 - **Play Audio From URL**: paste a link, the phone downloads it and plays it
 - **Pick on screen**: a phone-shaped popup for the touch actions. Tap on it to fill X/Y, drag to fill a swipe (SX/SY/EX/EY), and optionally send it straight away. You can load a screenshot of your phone as the background
+- **Authenticate User**: enter a title and description, the phone shows a fingerprint/PIN prompt with them and blocks all touches until the person authenticates
 - **URL Opener**: enter any link (for example YouTube) and the phone opens it in Chrome and starts playing
 - **Soundboard** (`/soundboard.html`): a grid of sounds from the `sounds/` folder. Each tile can be played on the phone or previewed in the browser
 
@@ -40,7 +41,7 @@ This fork adds:
 | `api/logout.mjs` | Clears the session cookie |
 | `api/config.mjs` | Returns the webhook URL to authenticated users |
 | `soundboard.html` | Soundboard page (protected by middleware) |
-| `JS/picker.js` | The "Pick on screen" touch popup |
+| `JS/picker.js` | The "Pick on screen" touch popup (injects its own styles, shows an error message if it cannot open) |
 | `JS/soundboard.js` | Soundboard logic (preview in browser, play on phone) |
 | `sounds/` | The audio files, plus `sounds.json` (the list shown on the soundboard) |
 | `scripts/gen-sounds.mjs` | Rebuilds `sounds/sounds.json` from the files in `sounds/` |
@@ -68,24 +69,44 @@ https://trigger.macrodroid.com/<device-id>/<macro-name>
 
 3. Deploy the project.
 4. Open the deployment URL and log in with the `username` and `password` you configured.
-5. Install the required MacroDroid macro: ["Control Device Remotely (From Website) 15+ Features"](https://macrodroidlink.com/macrostore?id=12667).
+5. Install the required MacroDroid macro from this repo: [**Download the macro**](https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro) (`macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro`). See [Installing the macro](#installing-the-macro).
 
 > Environment variable changes only take effect after a new deployment.
 
+## Installing the macro
+
+The macro in this repo is the original **"Control Device Remotely (From Website) 15+ Features"** macro, **upgraded by Bugatsec**. It replaces the old store version and adds audio, the soundboard, the URL Opener, Authenticate User and more, so use this one, not the one from the MacroDroid store.
+
+The file contains **no webhook URL and no device information**. MacroDroid builds your webhook URL from your own device ID, which only you have. Never publish that URL (see Security notes).
+
+**[Download the macro](https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro)** (also at [`macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro`](https://github.com/Bugatsec/WebController/blob/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro) in this repo, and on your deployed site under `/macro/`).
+
+1. Download the `.macro` file to your phone.
+2. In MacroDroid open the **Macros** tab, tap the menu (top right) and choose **Import**, then pick the file. Opening the file with MacroDroid also works.
+3. Delete any older copy of this macro first so two copies do not answer the same webhook.
+4. Open the macro, tap its **Webhook** trigger, and note the device ID. The URL you put in the `key` environment variable on Vercel must use that device ID.
+5. Grant the permissions MacroDroid asks for (All Files Access for audio downloads, draw over other apps for blocking touches, accessibility for touch actions).
+
 ## Audio and Soundboard
 
-These need the macro in `macro/Control_Device_Remotely_with_PlayURL.macro` (import it in MacroDroid and delete any older copy first). Grant MacroDroid **All Files Access** when asked.
+These need the macro in `macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro` (import it in MacroDroid and delete any older copy first). Grant MacroDroid **All Files Access** when asked.
 
 | Command | Sent as | What the phone does |
 | --- | --- | --- |
 | Play Audio From URL | `Tempvar=playurl&audiourl=<url>` | Downloads the link and plays it (file is replaced each time) |
 | Soundboard "Phone" button | `Tempvar=playsound&audiourl=<url>&audioname=<file>` | Checks `Download/WebControllerSounds`. If the file is there it plays it, otherwise it downloads it first, then plays it |
 | Stop | `Tempvar=stopaudio` | Stops the audio |
+| Authenticate User | `Tempvar=authuser&authtitle=<title>&authdesc=<text>` | Wakes the screen, blocks touches, and repeats the fingerprint/PIN prompt until it succeeds, then unblocks |
+| Unblock Touches | `Tempvar=authcancel` | Emergency exit: stops the prompt loop and gives touches back |
 | URL Opener | `Tempvar=openurl&linkurl=<url>` | Opens the link in Chrome, waits 6 seconds, then presses media Play |
 
 - The soundboard "Preview" button plays the sound in the browser only, nothing is sent to the phone.
 - A sound is only saved after a successful download (HTTP 200), so a failed download is never played or cached.
 - The phone downloads sounds from this site, so the site must be reachable without login for files under `/sounds/`.
+
+### Controller layout
+
+The controller page is a grid of cards (about 5 per row on a computer, 2 per row on a phone). Quick Actions are compact buttons at the top. To add a card, copy one `<div class="card">` block in `app.html`.
 
 ### Pick on screen
 
@@ -109,6 +130,9 @@ To re-download a sound on the phone (for example after replacing the file), dele
 
 ## Security notes
 
+- Your MacroDroid webhook URL (`https://trigger.macrodroid.com/<device-id>/enablewebhook`) is effectively the key to your phone: anyone who has it can run every command in the macro. Keep it only in the Vercel environment variable `key`. Never put it in the code, README, screenshots or issues.
+- Optional: in the macro's Webhook trigger you can add an IP whitelist, so only your Vercel deployment or your own network can call it.
+- The `.vercel/` folder and any `.env` files are local only and must never be committed or shared. The `.gitignore` already excludes them.
 - The webhook URL is never shipped in static JavaScript. It is returned by `/api/config` only after a valid login.
 - Sessions are HMAC-signed, `HttpOnly`, `Secure`, `SameSite=Strict` cookies valid for 12 hours.
 - The `key` value is also used as the HMAC secret. Changing `key` invalidates all existing sessions.

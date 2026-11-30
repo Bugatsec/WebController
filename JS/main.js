@@ -47,6 +47,36 @@ function openlink(){
 	linkStatus("Sent to phone \u2713");
 }
 
+function authStatus(text,bad){
+	$("#authstatus").text(text).toggleClass("bad",!!bad);
+}
+
+// Phone shows a fingerprint/PIN prompt with this title and description and blocks touches until it passes
+function authuser(){
+	var t=$.trim(val("authtitle"));
+	var d=$.trim(val("authdesc"));
+	if(!t){
+		authStatus("Enter a title first",true);
+		return;
+	}
+	if(!webhookUrl){
+		authStatus("Not connected yet, try again in a moment",true);
+		return;
+	}
+	senddata("?Tempvar=authuser&authtitle="+encodeURIComponent(t)+"&authdesc="+encodeURIComponent(d||" "));
+	authStatus("Sent. The phone is now locked until authenticated");
+}
+
+// Emergency exit: stops the prompt and gives touches back
+function authcancel(){
+	if(!webhookUrl){
+		authStatus("Not connected yet, try again in a moment",true);
+		return;
+	}
+	senddata("?Tempvar=authcancel");
+	authStatus("Unblock sent");
+}
+
 function audioStatus(text,bad){
 	$("#audiostatus").text(text).toggleClass("bad",!!bad);
 }
@@ -67,8 +97,6 @@ function playurl(){
 }
 
 $(document).ready(function(){
-	$(".title").append("<br>");
-	$("button").before("<br>");
 	$(".xy").trigger("click");
 	$("#simple").trigger("click");
 	$("iframe").hide();
@@ -82,6 +110,10 @@ $(document).ready(function(){
 		webhookUrl = response.webhookUrl;
 	}).fail(function(){
 		window.location.replace("/");
+	});
+
+	$("#authdesc, #authtitle").on("keydown",function(e){
+		if(e.key==="Enter"){ authuser(); }
 	});
 
 	$("#linkurl").on("keydown",function(e){

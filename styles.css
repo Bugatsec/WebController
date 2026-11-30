@@ -269,92 +269,110 @@ a.navlink:active{
   }
 }
 
-body.picker-open{
-  overflow: hidden;
+/* ---------- Controller dashboard (grid of cards) ---------- */
+.dash{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  width: 1200px;
+  max-width: calc(100% - 20px);
+  margin: 10px auto 20px auto;
+  align-items: stretch;
 }
-.picker-overlay{
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, .75);
-  overflow: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 10px;
-  box-sizing: border-box;
-}
-.picker-overlay[hidden]{
-  display: none;
-}
-.picker-box{
+.card{
   background: #353526;
   border: 1px solid white;
   border-radius: 10px;
   padding: 10px;
-  margin: auto;
-  text-align: center;
-  max-width: 100%;
   box-sizing: border-box;
+  min-width: 0;
 }
-.picker-head{
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.picker-title{
+.card-wide{ grid-column: 1 / -1; }
+.card-touch{ grid-column: span 2; }
+.ctitle{
+  margin: 0 0 6px 0;
   color: white;
+  font-size: 17px;
   font-weight: bold;
-  font-size: 20px;
+  text-align: center;
 }
-.picker-tools{
+.card label{
+  display: block;
+  width: auto;
+  text-align: left;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.card input[type="text"]{
+  width: 100%;
+  box-sizing: border-box;
+  margin: 3px 0 0 0;
+  padding: 6px;
+  font-size: 15px;
+}
+.pair{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.cbtns{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.methods{
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
-.picker-lbl, .picker-check{
-  color: white;
-  font-weight: bold;
+.card .status{
+  font-size: 13px;
+  margin-top: 6px;
+  min-height: 0;
+}
+.card .status:empty{ display: none; }
+.qgrid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+}
+.qgrid button{
+  padding: 8px 4px;
   font-size: 14px;
-}
-.picker-num{
-  width: 68px;
-  padding: 3px;
-  border-radius: 3px;
-  border: 1px solid transparent;
-  font-size: 14px;
-}
-.picker-btn, .picker-close{
+  border-radius: 8px;
   cursor: pointer;
 }
-.picker-readout{
-  color: #b8ffcf;
+.qgrid .danger{ background-color: #b00020; }
+.note{
+  width: 1200px;
+  max-width: calc(100% - 20px);
+  margin: 0 auto 20px auto;
+  color: white;
+  text-align: center;
   font-weight: bold;
-  min-height: 20px;
-  margin-bottom: 8px;
-  font-size: 14px;
 }
-.picker-pad{
-  position: relative;
-  margin: 0 auto;
-  background: #11111a center / 100% 100% no-repeat;
-  border: 3px solid white;
-  border-radius: 18px;
-  box-shadow: 0 0 14px rgb(0, 246, 250);
-  touch-action: none;
-  cursor: crosshair;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
+@media only screen and (max-width: 768px) {
+  .dash{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .card{ padding: 8px; }
+  .card-touch{ grid-column: 1 / -1; }
+  .qgrid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qgrid button{ font-size: 13px; }
 }
-.picker-svg{
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+.topbar-dash{
+  width: 1200px;
+  max-width: calc(100% - 20px);
+}
+.card .hint{
+  color: #d9d9c8;
+  font-size: 12px;
+  margin-top: 8px;
+  text-align: center;
 }
