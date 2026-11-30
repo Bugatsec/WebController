@@ -39,6 +39,21 @@
       </div>
     </div>
 
+    <div class="card">
+      <h2 class="ctitle">Find My Phone</h2>
+      <div class="cbtns">
+        <button class="button" onclick="ringPhone()">&#128276; Ring Phone</button>
+      </div>
+      <label for="destemail">Send results to</label>
+      <input type="text" id="destemail" placeholder="you@example.com">
+      <div class="cbtns">
+        <button class="button" onclick="getLocation()">Get Location</button>
+        <button class="button" onclick="getSelfie()">Get Selfie</button>
+      </div>
+      <div id="findstatus" class="status"></div>
+      <div class="hint">Ring also still fires by texting the phone "Where is my phone?"; unlocking the phone stops it either way. Get Location / Get Selfie email their result to the address above.</div>
+    </div>
+
     <div class="card card-touch">
       <h2 class="ctitle">Touch Actions</h2>
       <div class="methods">
@@ -197,7 +212,7 @@
   </div>
 
   <div class="note">
-    Note: you must install the macro from this project on your device to use this web controller: <a href="macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro" download style="color: rgb(0, 221, 255);text-decoration: none;">Download the macro</a> (<a href="https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro" style="color: rgb(0, 221, 255);text-decoration: none;">also on GitHub</a>). It replaces the older store version.<br><br>
+    Note: you must install the macro from this project on your device to use this web controller: <a href="macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro" download style="color: rgb(0, 221, 255);text-decoration: none;">Download the macro</a> (<a href="https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro" style="color: rgb(0, 221, 255);text-decoration: none;">also on GitHub</a>). It replaces the older store version and the older 15+ Features file.<br><br>
     Developed By: <span class="heart">&#10084;</span> From Dhruv Chauhan
   </div>
   <iframe src="" width="0" height="0" style="display:none"></iframe>
@@ -217,7 +232,7 @@ function openPicker(){
   }
 }
 </script>
-<script src="JS/main.js?v=6"></script>
+<script src="JS/main.js?v=7"></script>
 <script src="JS/picker.js?v=2"></script>
 </body>
 </html>

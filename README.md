@@ -17,6 +17,7 @@ This fork adds:
 - **Authenticate User**: enter a title and description, the phone shows a fingerprint/PIN prompt with them and blocks all touches until the person authenticates
 - **URL Opener**: enter any link (for example YouTube) and the phone opens it in Chrome and starts playing
 - **Soundboard** (`/soundboard.html`): a grid of sounds from the `sounds/` folder. Each tile can be played on the phone or previewed in the browser
+- **Find My Phone**: merged in from the separate "Find phone by location/sound V2" macro. A **Ring Phone** button, plus **Get Location** / **Get Selfie** buttons that email the result to an address you type into the controller. The original SMS/notification triggers ("Where is my phone?", "Location?", "Selfie", etc.) and the device-unlock cancel are untouched and still work side by side with the web buttons
 
 ## Features
 
@@ -69,7 +70,7 @@ https://trigger.macrodroid.com/<device-id>/<macro-name>
 
 3. Deploy the project.
 4. Open the deployment URL and log in with the `username` and `password` you configured.
-5. Install the required MacroDroid macro from this repo: [**Download the macro**](https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro) (`macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro`). See [Installing the macro](#installing-the-macro).
+5. Install the required MacroDroid macro from this repo: [**Download the macro**](https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro) (`macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro`). See [Installing the macro](#installing-the-macro).
 
 > Environment variable changes only take effect after a new deployment.
 
@@ -79,7 +80,7 @@ The macro in this repo is the original **"Control Device Remotely (From Website)
 
 The file contains **no webhook URL and no device information**. MacroDroid builds your webhook URL from your own device ID, which only you have. Never publish that URL (see Security notes).
 
-**[Download the macro](https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro)** (also at [`macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro`](https://github.com/Bugatsec/WebController/blob/main/macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro) in this repo, and on your deployed site under `/macro/`).
+**[Download the macro](https://github.com/Bugatsec/WebController/raw/main/macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro)** (also at [`macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro`](https://github.com/Bugatsec/WebController/blob/main/macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro) in this repo, and on your deployed site under `/macro/`).
 
 1. Download the `.macro` file to your phone.
 2. In MacroDroid open the **Macros** tab, tap the menu (top right) and choose **Import**, then pick the file. Opening the file with MacroDroid also works.
@@ -89,7 +90,7 @@ The file contains **no webhook URL and no device information**. MacroDroid build
 
 ## Audio and Soundboard
 
-These need the macro in `macro/Control_Device_Remotely_From_Website_15_Plus_Features_Upgraded_by_Bugatsec.macro` (import it in MacroDroid and delete any older copy first). Grant MacroDroid **All Files Access** when asked.
+These need the macro in `macro/Control_Device_Remotely_From_Website_16_Plus_Features_Upgraded_by_Bugatsec.macro` (import it in MacroDroid and delete any older copy first). Grant MacroDroid **All Files Access** when asked.
 
 | Command | Sent as | What the phone does |
 | --- | --- | --- |
@@ -103,6 +104,27 @@ These need the macro in `macro/Control_Device_Remotely_From_Website_15_Plus_Feat
 - The soundboard "Preview" button plays the sound in the browser only, nothing is sent to the phone.
 - A sound is only saved after a successful download (HTTP 200), so a failed download is never played or cached.
 - The phone downloads sounds from this site, so the site must be reachable without login for files under `/sounds/`.
+
+## Find My Phone
+
+Merged in from the separate "Find phone by location/sound V2" macro, so it now ships in the same file and the same webhook.
+
+| Command | Sent as | What the phone does |
+| --- | --- | --- |
+| Ring Phone | `Tempvar=ringphone` | Max volume, vibrates, speaks "Over here!" and flashes the torch for about a minute, or until the phone is unlocked |
+| Get Location | `Tempvar=getlocation&destemail=<email>` | Forces a location update and emails it to `<email>` |
+| Get Selfie | `Tempvar=getselfie&destemail=<email>` | Takes a front-camera photo and emails it to `<email>` |
+
+The original macro's own triggers still work exactly as before, independent of the website:
+
+- Texting the phone **"Where is my phone?"** (or its notification equivalent) rings it the same way Ring Phone does.
+- Texting **"Location?"** replies with the location by SMS, to the sender.
+- Texting **"Selfie"** takes a photo and emails it.
+- Unlocking the phone always cancels the ringing/vibrating, whichever way it was started.
+
+In this repo's macro file, those three SMS/notification phrases are the plain, human-readable text above (`"Where is my phone?"`, `"Location?"`, `"Selfie"`) — the original template used code-like strings instead (`PhoneRing@7834`, `PhoneLocation@7834`, `PhoneSelfie@7834`); those have been replaced so nothing cryptic ships in the public macro.
+
+> **Set your own email before using the Selfie/Location SMS or notification triggers.** The upstream "Find phone by location/sound V2" macro had its email-sending actions pointed at one specific address, baked in. In this repo's macro that address has been **cleared to blank** (not just hidden) on the 3 actions that used to hard-code it, and each is marked with a MacroDroid comment reading `CONFIGURE: set your own email address here before using this action`. Open the macro in MacroDroid, find those 3 actions (Location "All applications", Selfie "All applications", and Selfie by SMS), and fill in your own address before relying on them — otherwise they'll simply fail to send. This doesn't affect the two new web-controller commands (`getlocation`/`getselfie`): those always send to whatever `destemail` you type into the controller, never a stored address.
 
 ### Controller layout
 

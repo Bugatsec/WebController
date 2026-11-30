@@ -47,6 +47,55 @@ function openlink(){
 	linkStatus("Sent to phone \u2713");
 }
 
+function findStatus(text,bad){
+	$("#findstatus").text(text).toggleClass("bad",!!bad);
+}
+
+function isValidEmail(e){
+	return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+
+// Rings, vibrates and flashes the torch on the phone. Also still fires by
+// texting the phone "Where is my phone?" - unlocking the phone stops it either way.
+function ringPhone(){
+	if(!webhookUrl){
+		findStatus("Not connected yet, try again in a moment",true);
+		return;
+	}
+	senddata("?Tempvar=ringphone");
+	findStatus("Ringing the phone ✓ (unlock it to stop)");
+}
+
+// Asks the phone for its current location and emails it to the address typed below
+function getLocation(){
+	var e=$.trim(val("destemail"));
+	if(!isValidEmail(e)){
+		findStatus("Enter a valid email address first",true);
+		return;
+	}
+	if(!webhookUrl){
+		findStatus("Not connected yet, try again in a moment",true);
+		return;
+	}
+	senddata("?Tempvar=getlocation&destemail="+encodeURIComponent(e));
+	findStatus("Location requested ✓ check "+e);
+}
+
+// Takes a front-camera selfie on the phone and emails it to the address typed below
+function getSelfie(){
+	var e=$.trim(val("destemail"));
+	if(!isValidEmail(e)){
+		findStatus("Enter a valid email address first",true);
+		return;
+	}
+	if(!webhookUrl){
+		findStatus("Not connected yet, try again in a moment",true);
+		return;
+	}
+	senddata("?Tempvar=getselfie&destemail="+encodeURIComponent(e));
+	findStatus("Selfie requested ✓ check "+e);
+}
+
 function authStatus(text,bad){
 	$("#authstatus").text(text).toggleClass("bad",!!bad);
 }
@@ -118,6 +167,10 @@ $(document).ready(function(){
 
 	$("#linkurl").on("keydown",function(e){
 		if(e.key==="Enter"){ openlink(); }
+	});
+
+	$("#destemail").on("keydown",function(e){
+		if(e.key==="Enter"){ getLocation(); }
 	});
 
 	$("#audiourl").on("keydown",function(e){
