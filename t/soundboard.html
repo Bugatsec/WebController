@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soundboard (Temporary / No Login)</title>
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <div class="topbar topbar-wide">
+    <a class="navlink" href="index.html">&larr; Controller</a>
+  </div>
+  <h1 class="centerheading">Soundboard</h1>
+
+  <div class="sb-controls">
+    <input type="text" id="search" placeholder="Search sounds..." autocomplete="off">
+    <button id="stopPhone" class="button">&#9632; Stop on phone</button>
+  </div>
+  <p class="sb-help">
+    <b>&#9654; Phone</b> plays the sound on your phone (downloaded once, then reused).
+    <b>&#127911; Preview</b> plays it here, on this device only. Uses whichever device is selected on the <a href="index.html" style="color:#0dffee;">Controller</a> page.
+  </p>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <div id="grid" class="sb-grid"></div>
+  <p id="empty" class="sb-empty" hidden>No sounds found.</p>
+
+  <div id="sbnotice" class="sbnotice-overlay" hidden>
+    <div class="sbnotice-box">
+      <h2 class="ctitle">About this Soundboard</h2>
+      <p>This is the static <code>/t/</code> version — it's hosted on GitHub Pages and includes its own copy of every sound file, so it works the same way as the main site's soundboard.</p>
+      <p>The one thing that's different here: when you press <b>&#9654; Phone</b>, your phone has to download the sound file from this GitHub Pages address over the internet. If your phone has no internet, or something on its network blocks <code>github.io</code>, that download — and so the sound — won't go through. Preview (playing it here in the browser) doesn't need the phone at all, so that always works regardless.</p>
+      <div class="cbtns"><button class="button" id="sbnoticeok">Got it</button></div>
+    </div>
+  </div>
+
+  <script src="JS/soundboard.js?v=1"></script>
+</body>
+</html>

@@ -19,6 +19,7 @@ This fork adds:
 - **Soundboard** (`/soundboard.html`): a grid of sounds from the `sounds/` folder. Each tile can be played on the phone or previewed in the browser
 - **Find My Phone**: a Ring Phone button, plus Get Location / Get Selfie buttons that email the result to an address you type in. The phone's existing "text it to ring/locate/photograph it" tricks still work too — see [Find My Phone](#find-my-phone) below
 - **Multiple devices**: add `key2`, `key3`, … environment variables and a device switcher appears above the dashboard so you can control more than one phone from one deployment — see [Multiple devices](#multiple-devices) below
+- **`/t/`**: a second, static, no-login, no-server version for a quick one-off — see [/t/ - static, no-login version](#t---static-no-login-version) below
 
 ## Features
 
@@ -48,6 +49,8 @@ This fork adds:
 | `sounds/` | The audio files, plus `sounds.json` (the list shown on the soundboard) |
 | `scripts/gen-sounds.mjs` | Rebuilds `sounds/sounds.json` from the files in `sounds/` |
 | `macro/` | The MacroDroid macro with the audio commands included |
+| `t/` | Standalone static controller (no login, no server) — deployed separately to GitHub Pages, see [/t/](#t---static-no-login-version) |
+| `.github/workflows/pages-t.yml` | GitHub Actions workflow that deploys only `t/` to GitHub Pages |
 | `lib/auth.mjs` | HMAC token creation/verification and cookie helpers |
 | `vercel.json` | Configures the Routing Middleware entrypoint |
 | `package.json` | Enables ES modules (`"type": "module"`) |
@@ -160,6 +163,20 @@ With two or more configured, a row of device buttons appears above the dashboard
 
 The soundboard page follows whichever device is currently selected on the main controller page; it doesn't have its own switcher.
 
+## /t/ - static, no-login version
+
+`t/` is a second, completely separate controller for people who don't want to set up Vercel, environment variables, or a login at all. It has:
+
+- No login page, no server, no API routes, no environment variables.
+- A webhook URL entered through a browser pop-up instead of a `key` env var (the same way the original pre-fork project worked).
+- Its own multi-device support: add as many devices as you want, each with its own webhook URL and name, all through pop-ups.
+
+Everything it stores — webhook URLs and device names — lives only in `localStorage` in whichever browser you used to add it. Nothing is sent to or kept on any server; there's no server at all. It has the same dashboard of controls as the main controller, including its own copy of the Soundboard (with its own copy of the sound files, so it stays fully self-contained), minus Logout (there's nothing to log out of).
+
+**Deploy `/t/` on its own, on a different host than your main deployment.** The included `.github/workflows/pages-t.yml` publishes *only* the `t/` folder to GitHub Pages — nothing else in this repo (not `app.html`, not `api/`, not this README) is ever part of that deployment. To turn it on: **Settings → Pages → Source → GitHub Actions** in your fork, then push to `main`. That gives you a `github.io` link that is intentionally on a different domain than wherever you deploy the main app (Vercel, a custom domain, etc.) — so someone who stumbles onto the public `/t/` link, which needs no login and anyone can open, has no way to find or reach your private deployment from it.
+
+`/t/` doesn't replace the main controller — it has no auth of its own, so anyone with the link can open it; the webhook URL itself is still the only thing actually protecting your phone (see Security notes below). Use it for a quick one-off, or for a device you don't mind sharing more casually; use the main login-protected deployment for anything you want kept private.
+
 ## Security notes
 
 - Your MacroDroid webhook URL (`https://trigger.macrodroid.com/<device-id>/enablewebhook`) is effectively the key to your phone: anyone who has it can run every command in the macro. Keep it only in the Vercel environment variable `key`. Never put it in the code, README, screenshots or issues.
@@ -191,3 +208,4 @@ Set `username`, `password`, and `key` in your local environment (for example wit
 
 - Original project: [DhruvChauhan1306/WebController](https://github.com/DhruvChauhan1306/WebController)
 - Original author: Dhruv Chauhan
+- Upgraded & maintained by Ranveer Kohli ([Bugatsec](https://github.com/Bugatsec))

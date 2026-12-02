@@ -1,0 +1,47 @@
+name: Deploy /t/ to GitHub Pages
+
+# Publishes ONLY the contents of the t/ folder (the static, no-login,
+# no-env-var controller) to GitHub Pages. Nothing else in this repo -
+# not app.html, not api/, not README.md - is ever included in this
+# deployment, so the GitHub Pages site exposes none of the main
+# (login-protected, Vercel-hosted) deployment's code or configuration.
+#
+# This intentionally runs on a different host (github.io) than the main
+# app (wherever that's deployed, e.g. Vercel), so someone who finds the
+# public /t/ link has no path from it to the private deployment.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 't/**'
+      - '.github/workflows/pages-t.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload only the t/ folder as the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: t
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
