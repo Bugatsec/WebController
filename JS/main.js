@@ -1,4 +1,6 @@
 var webhookUrl = "";
+var deviceUrls = [];
+var activeDevice = 0;
 
 function val(id){
 	return $("#"+id).val();
@@ -9,6 +11,91 @@ function senddata(data){
 		return;
 	}
 	$("iframe").attr("src",webhookUrl+data);
+}
+
+// ---- Multi-device switcher ----
+// Only the device NAMES live in this browser's localStorage. The webhook
+// URLs themselves never do - they come fresh from /api/config every load.
+function deviceNames(){
+	var names;
+	try{
+		names = JSON.parse(localStorage.getItem("wc_device_names") || "[]");
+	}catch(e){
+		names = [];
+	}
+	if(!Array.isArray(names)){ names = []; }
+	return names;
+}
+
+function deviceName(i){
+	var names = deviceNames();
+	return (names[i] && String(names[i]).trim()) || ("Device " + (i+1));
+}
+
+function saveDeviceName(i, name){
+	var names = deviceNames();
+	names[i] = name;
+	try{
+		localStorage.setItem("wc_device_names", JSON.stringify(names));
+	}catch(e){}
+}
+
+function loadActiveDevice(){
+	var saved = 0;
+	try{
+		saved = parseInt(localStorage.getItem("wc_active_device"), 10);
+	}catch(e){}
+	if(!Number.isFinite(saved) || saved < 0){ saved = 0; }
+	return saved;
+}
+
+function saveActiveDevice(i){
+	try{
+		localStorage.setItem("wc_active_device", String(i));
+	}catch(e){}
+}
+
+// Switching devices only toggles which button has the "active" class -
+// it never tears down and rebuilds the button row. Rebuilding on every
+// click used to break double-click-to-rename (the old approach): the
+// buttons got replaced mid-gesture, so this also drops double-click in
+// favor of a dedicated rename icon, which works on phones too.
+function setActiveDevice(i){
+	if(i < 0 || i >= deviceUrls.length){ return; }
+	activeDevice = i;
+	webhookUrl = deviceUrls[i];
+	saveActiveDevice(i);
+	$("#deviceswitcher .devicebtn").removeClass("active").eq(i).addClass("active");
+}
+
+function renameDevice(i){
+	var current = deviceName(i);
+	var next = window.prompt("Rename this device", current);
+	if(next !== null && next.trim()){
+		saveDeviceName(i, next.trim());
+		$("#deviceswitcher .devicebtn").eq(i).find(".devicebtn-label").text(next.trim());
+	}
+}
+
+function renderDeviceSwitcher(){
+	var wrap = $("#deviceswitcher");
+	if(deviceUrls.length < 2){
+		wrap.hide();
+		return;
+	}
+	wrap.empty().show();
+	for(var i=0;i<deviceUrls.length;i++){
+		(function(i){
+			var row = $("<span>").addClass("devicebtn");
+			if(i === activeDevice){ row.addClass("active"); }
+			var label = $("<span>").addClass("devicebtn-label").text(deviceName(i));
+			label.on("click", function(){ setActiveDevice(i); });
+			var rename = $("<span>").addClass("devicebtn-rename").attr("title","Rename").text("✎");
+			rename.on("click", function(e){ e.stopPropagation(); renameDevice(i); });
+			row.append(label).append(rename);
+			wrap.append(row);
+		})(i);
+	}
 }
 
 function linkStatus(text,bad){
@@ -156,7 +243,12 @@ $(document).ready(function(){
 		cache: false,
 		dataType: "json"
 	}).done(function(response){
-		webhookUrl = response.webhookUrl;
+		deviceUrls = response.webhookUrls && response.webhookUrls.length ? response.webhookUrls : [response.webhookUrl];
+		var saved = loadActiveDevice();
+		if(saved >= deviceUrls.length){ saved = 0; }
+		activeDevice = saved;
+		webhookUrl = deviceUrls[activeDevice];
+		renderDeviceSwitcher();
 	}).fail(function(){
 		window.location.replace("/");
 	});

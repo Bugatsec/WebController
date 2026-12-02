@@ -139,13 +139,24 @@
     });
   });
 
-  // Webhook URL comes from the server after login (same as the controller page)
+  // Webhook URL comes from the server after login (same as the controller page).
+  // With more than one device configured, the soundboard follows whichever
+  // device is currently selected on the main controller page (no switcher
+  // here - keeps this page simple).
   fetch('/api/config', { cache: 'no-store' })
     .then(function (r) {
       if (!r.ok) { throw new Error('config'); }
       return r.json();
     })
-    .then(function (d) { webhookUrl = d.webhookUrl; })
+    .then(function (d) {
+      var urls = (d.webhookUrls && d.webhookUrls.length) ? d.webhookUrls : [d.webhookUrl];
+      var active = 0;
+      try {
+        active = parseInt(localStorage.getItem('wc_active_device'), 10);
+      } catch (e) {}
+      if (!Number.isFinite(active) || active < 0 || active >= urls.length) { active = 0; }
+      webhookUrl = urls[active];
+    })
     .catch(function () { window.location.replace('/'); });
 
   fetch('sounds/sounds.json', { cache: 'no-store' })
